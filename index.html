@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 5 ICT Challenge</title>
+<style>
+:root{--purple:#6427a5;--deep:#35105f;--blue:#1479c9;--cyan:#20c7d9;--pink:#ff5fa2;--yellow:#ffd34e;--green:#159b70;--red:#d94b62;--ink:#24183a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family: "Trebuchet MS",Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 10%,#d9f7ff 0,transparent 28%),radial-gradient(circle at 90% 85%,#f8dcff 0,transparent 30%),linear-gradient(135deg,#eef5ff,#f7efff);display:flex;align-items:center;justify-content:center;padding:18px}
+.app{width:min(1100px,100%);background:#fff;border:5px solid #fff;border-radius:28px;box-shadow:0 18px 55px #34145a28;overflow:hidden}
+.top{background:linear-gradient(110deg,var(--deep),var(--purple),var(--blue));color:#fff;padding:20px 28px;position:relative}
+.top:after{content:"⌘  ⌨  💻  🌐  🖱";position:absolute;right:24px;top:20px;font-size:25px;opacity:.85;letter-spacing:8px}
+.kicker{font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#bceeff}
+h1{margin:5px 0 0;font-size:clamp(27px,4vw,42px);line-height:1.1}
+.subtitle{margin:8px 0 0;color:#eee2ff;font-size:17px}
+.main{padding:clamp(18px,3vw,32px)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.pill{background:#f0e8ff;color:var(--purple);font-weight:800;padding:10px 16px;border-radius:99px}
+.score{background:#fff4cb;color:#765100}
+.progress-wrap{height:12px;background:#ece7f5;border-radius:20px;overflow:hidden;margin:0 0 24px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--purple));transition:width .3s}
+.question-card{background:linear-gradient(135deg,#fbfaff,#f0f8ff);border:2px solid #e7dcfa;border-radius:22px;padding:clamp(20px,3vw,30px);min-height:170px}
+.topic{font-size:14px;font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px}
+.question{font-size:clamp(23px,3.2vw,34px);font-weight:900;line-height:1.25;margin:14px 0 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:22px 0}
+.option{border:3px solid #e3d8f4;background:#fff;border-radius:18px;min-height:86px;padding:16px 18px;text-align:left;font-size:clamp(18px,2.2vw,24px);font-weight:800;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:14px;transition:.15s}
+.option:hover:not(:disabled){transform:translateY(-2px);border-color:var(--blue);box-shadow:0 8px 18px #1479c91c}
+.option:focus-visible,button:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+.letter{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#eee5ff;color:var(--purple);display:grid;place-items:center;font-size:20px}
+.option.correct{border-color:var(--green);background:#e9fff6}
+.option.correct .letter{background:var(--green);color:#fff}
+.option.wrong{border-color:var(--red);background:#fff0f2}
+.option.wrong .letter{background:var(--red);color:#fff}
+.option:disabled{cursor:default}
+.feedback{display:none;border-radius:16px;padding:16px 20px;font-size:19px;font-weight:700;margin:12px 0 20px}
+.feedback.show{display:block}
+.feedback.good{background:#e7fff4;color:#086c4b;border:2px solid #9be3c7}
+.feedback.bad{background:#fff0f2;color:#9e263d;border:2px solid #f1b2be}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+button.primary,button.secondary{border:0;border-radius:14px;padding:15px 24px;font-size:19px;font-weight:900;cursor:pointer}
+.primary{background:linear-gradient(100deg,var(--purple),var(--blue));color:white;box-shadow:0 7px 16px #6427a52c}
+.secondary{background:#eee8f7;color:var(--deep)}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.smallnote{font-size:14px;color:#6d6280}
+.screen{text-align:center;padding:25px 12px 35px}
+.bigicon{font-size:70px}
+.screen h2{font-size:clamp(30px,5vw,48px);margin:12px 0;color:var(--deep)}
+.final-score{font-size:clamp(42px,7vw,68px);font-weight:1000;color:var(--blue);margin:15px}
+.screen p{font-size:20px;line-height:1.5}
+.startbox{max-width:720px;margin:auto;text-align:center;padding:20px 8px 35px}
+.startbox p{font-size:20px;line-height:1.5}
+.startstats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0}
+.startstats span{background:#f1eaff;border-radius:14px;padding:12px 17px;font-weight:800;color:var(--purple)}
+.footer{text-align:center;color:#80748f;font-size:13px;padding:0 15px 18px}
+@media(max-width:650px){.options{grid-template-columns:1fr}.top:after{display:none}.option{min-height:72px}.controls{align-items:stretch}.controls button{flex:1}}
+@media (min-width:900px){.main{padding:32px 42px}.question-card{min-height:190px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="kicker">Al Wadi • Grade 5 • ICT</div>
+    <h1>🚀 ICT Challenge</h1>
+    <div class="subtitle">Think smart. Click wisely. Show what you know!</div>
+  </header>
+  <main class="main" id="main">
+    <section class="startbox" id="startScreen">
+      <div class="bigicon">💻 🌐 ⌨️</div>
+      <h2>Ready for the ICT Challenge?</h2>
+      <p>A fun classroom quiz covering <b>Know Your Computer</b> and <b>MS Word 365</b>.</p>
+      <div class="startstats"><span>30 Questions</span><span>4 Choices</span><span>Teacher-led</span></div>
+      <p class="smallnote">The teacher reads each question and selects an answer on the Smartboard. The score updates as you play.</p>
+      <button class="primary" onclick="startQuiz()">▶ Start Quiz</button>
+    </section>
+
+    <section id="quizScreen" hidden>
+      <div class="toolbar">
+        <span class="pill" id="counter">Question 1 of 30</span>
+        <span class="pill score">⭐ Score: <span id="score">0</span></span>
+        <button class="secondary" onclick="toggleFullScreen()">⛶ Full screen</button>
+      </div>
+      <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+      <div class="question-card">
+        <div class="topic" id="topic">Know Your Computer</div>
+        <div class="question" id="question"></div>
+      </div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="controls">
+        <span class="smallnote" id="instruction">Choose one answer to continue.</span>
+        <button class="primary" id="nextBtn" onclick="nextQuestion()" disabled>Next Question →</button>
+      </div>
+    </section>
+
+    <section id="endScreen" class="screen" hidden>
+      <div class="bigicon" id="endIcon">🏆</div>
+      <h2 id="endTitle">Quiz completed!</h2>
+      <div class="final-score" id="finalScore">0 / 30</div>
+      <p id="endMessage"></p>
+      <button class="primary" onclick="startQuiz()">↻ Play Again</button>
+    </section>
+  </main>
+  <div class="footer">Grade 5 ICT • Classroom Smartboard Quiz • Based on Worksheets 3 &amp; 4</div>
+</div>
+<script>
+const questions = [
+ {topic:"Know Your Computer",q:"What is a computer network?",a:["A collection of computers connected to share information and resources","A single computer with no connections","A program used only for drawing","A type of printer"],c:0,e:"A computer network is a collection of computers connected together to share information and resources."},
+ {topic:"Know Your Computer",q:"Which network is the best example of a WAN?",a:["A home network","The Internet","A Bluetooth connection between two devices","A single classroom network"],c:1,e:"The Internet is the best example of a Wide Area Network (WAN)."},
+ {topic:"Know Your Computer",q:"What does WAN stand for?",a:["Wireless Access Network","Wide Area Network","World Area Node","Wired Area Network"],c:1,e:"WAN stands for Wide Area Network."},
+ {topic:"Know Your Computer",q:"Which type of network connects computers over an entire city?",a:["PAN","LAN","MAN","WAN"],c:2,e:"MAN means Metropolitan Area Network and connects computers over a city."},
+ {topic:"Know Your Computer",q:"What does LAN stand for?",a:["Local Area Network","Large Access Network","Linked Area Node","Long Area Network"],c:0,e:"LAN stands for Local Area Network."},
+ {topic:"Know Your Computer",q:"A desktop, mobile phone and laptop connected through a small personal wireless network are an example of which network in your worksheet?",a:["WAN","MAN","PAN","LAN"],c:2,e:"PAN stands for Personal Area Network."},
+ {topic:"Know Your Computer",q:"Which device connects two or more networks?",a:["Keyboard","Router","Monitor","Mouse"],c:1,e:"A router is the electronic device that connects two or more networks."},
+ {topic:"Know Your Computer",q:"What is the main function of a modem?",a:["To print documents","To convert digital data to analogue data and vice versa","To display pictures","To store files permanently"],c:1,e:"A modem converts digital data to analogue data or vice versa."},
+ {topic:"Know Your Computer",q:"What is the full form of CPU?",a:["Central Processing Unit","Computer Power Utility","Central Program User","Control Processing Unit"],c:0,e:"CPU stands for Central Processing Unit."},
+ {topic:"Know Your Computer",q:"What is the full form of IPO?",a:["Internet Process Output","Input Process Output","Input Program Operation","Internal Processing Option"],c:1,e:"IPO stands for Input, Process and Output."},
+ {topic:"Know Your Computer",q:"Which of these is the correct order in the IPO cycle?",a:["Output → Input → Process","Process → Output → Input","Input → Process → Output","Input → Output → Process"],c:2,e:"The IPO cycle follows Input, then Process, then Output."},
+ {topic:"Know Your Computer",q:"What is input?",a:["The raw data given to a computer using input devices","The final result displayed by a computer","A printed page","A computer network"],c:0,e:"Input is raw data given to the computer using input devices."},
+ {topic:"Know Your Computer",q:"Which of these is a network component listed in your worksheet?",a:["Server","Paintbrush","Loudspeaker only","Webcam stand"],c:0,e:"Server, modem, router and cables are listed as computer network components."},
+ {topic:"Know Your Computer",q:"What is the main computer that controls the functioning of a network called?",a:["Workstation","Server","Modem","Tablet"],c:1,e:"The server is the main computer that controls the functioning of the entire network."},
+ {topic:"Know Your Computer",q:"What is Bluetooth used for?",a:["Connecting electronic devices using radio signals","Printing only large posters","Typing text in Word","Measuring internet speed"],c:0,e:"Bluetooth connects electronic devices, such as phones or computers, using radio signals."},
+ {topic:"MS Word 365",q:"Which toolbar contains commonly used commands for quick access?",a:["Ruler bar","Quick Access Toolbar","Vertical scroll bar","Zoom control"],c:1,e:"The Quick Access Toolbar provides quick access to commonly used commands."},
+ {topic:"MS Word 365",q:"Which component helps you move up and down through a Word document?",a:["Font Group","Flashing Cursor","Vertical scroll bar","Zoom control"],c:2,e:"The vertical scroll bar helps you move through the document."},
+ {topic:"MS Word 365",q:"Which Word window component helps change the displayed page size on screen?",a:["Zoom control","Ruler bar","Quick Access Toolbar","Font Group"],c:0,e:"The Zoom control changes how large or small the document appears on screen."},
+ {topic:"MS Word 365",q:"Which group is used to change the font size?",a:["Illustrations Group","Font Group","Header and Footer Group","Shape Styles Group"],c:1,e:"The Font Group contains font settings, including font size."},
+ {topic:"MS Word 365",q:"In MS Word 365, what happens when you select a picture?",a:["The Picture Format tab opens","The document closes","The page is printed automatically","The keyboard is disabled"],c:0,e:"When you select a picture, the Picture Format tab opens automatically."},
+ {topic:"MS Word 365",q:"Which tab do you click first to insert a page number?",a:["Home","Review","Insert","View"],c:2,e:"To insert a page number, click the Insert tab."},
+ {topic:"MS Word 365",q:"Which group contains the Page Number option?",a:["Font Group","Header and Footer Group","Illustrations Group","Text Group"],c:1,e:"The Page Number option is in the Header and Footer Group."},
+ {topic:"MS Word 365",q:"Which tab and group are used to insert pictures, according to your worksheet?",a:["Home tab → Font Group","Insert tab → Illustrations Group","View tab → Zoom Group","Review tab → Editing Group"],c:1,e:"Click the Insert tab, go to the Illustrations Group, and choose Pictures."},
+ {topic:"MS Word 365",q:"What is WordArt?",a:["A pre-defined text format with a specific font size","A tool for checking spelling only","A type of page orientation","A device for printing"],c:0,e:"WordArt is a pre-defined text format with a specific font size."},
+ {topic:"MS Word 365",q:"Which group contains the Shapes option?",a:["Font Group","Illustrations Group","Header and Footer Group","Clipboard Group"],c:1,e:"Shapes is found in the Illustrations Group."},
+ {topic:"MS Word 365",q:"What does Shape Fill do?",a:["Adds, modifies or removes colour from a selected shape","Changes the page number","Checks spelling","Moves to the next page"],c:0,e:"Shape Fill adds, modifies or removes colour from the selected shape."},
+ {topic:"MS Word 365",q:"What is the difference between editing and formatting?",a:["Editing changes document content; formatting changes its appearance","Editing prints; formatting saves","Editing changes paper size; formatting closes Word","They mean exactly the same thing"],c:0,e:"Editing changes the content of a document. Formatting changes the appearance of the document."},
+ {topic:"MS Word 365",q:"Which keyboard shortcut is used to print a document?",a:["Ctrl + N","Ctrl + P","Ctrl + S","Ctrl + C"],c:1,e:"Ctrl + P is the keyboard shortcut to print a document."},
+ {topic:"MS Word 365",q:"What are the two types of page orientation?",a:["Top and Bottom","Small and Large","Portrait and Landscape","Left and Right"],c:2,e:"The two page orientations are Portrait and Landscape."},
+ {topic:"MS Word 365",q:"Which paper size is identified as the common size for printing in your worksheet?",a:["A3","A4","A5","Letterhead"],c:1,e:"The worksheet identifies A4 as the common paper size for printing."}
+];
+let current=0,score=0,answered=false;
+function startQuiz(){current=0;score=0;document.getElementById('startScreen').hidden=true;document.getElementById('endScreen').hidden=true;document.getElementById('quizScreen').hidden=false;renderQuestion();}
+function renderQuestion(){
+ answered=false;const q=questions[current];
+ document.getElementById('counter').textContent=`Question ${current+1} of ${questions.length}`;
+ document.getElementById('score').textContent=score;
+ document.getElementById('progress').style.width=`${current/questions.length*100}%`;
+ document.getElementById('topic').textContent=q.topic;
+ document.getElementById('question').textContent=q.q;
+ document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';
+ document.getElementById('instruction').textContent='Choose one answer to continue.';
+ const opts=document.getElementById('options');opts.innerHTML='';
+ q.a.forEach((answer,i)=>{const b=document.createElement('button');b.className='option';b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span></span>`;b.querySelector('span:last-child').textContent=answer;b.onclick=()=>chooseAnswer(i);opts.appendChild(b);});
+ const next=document.getElementById('nextBtn');next.disabled=true;next.textContent=current===questions.length-1?'See Results 🏆':'Next Question →';
+}
+function chooseAnswer(index){
+ if(answered)return;answered=true;const q=questions[current];const buttons=[...document.querySelectorAll('.option')];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');else if(i===index)b.classList.add('wrong');});
+ const good=index===q.c;if(good)score++;
+ const fb=document.getElementById('feedback');fb.className='feedback show '+(good?'good':'bad');
+ fb.textContent=(good?'✓ Correct! ':'✗ Not quite. ')+q.e;
+ document.getElementById('score').textContent=score;
+ document.getElementById('instruction').textContent='The correct answer is highlighted. Continue when ready.';
+ document.getElementById('nextBtn').disabled=false;
+ document.getElementById('progress').style.width=`${(current+1)/questions.length*100}%`;
+}
+function nextQuestion(){if(!answered)return;current++;if(current<questions.length)renderQuestion();else showResults();}
+function showResults(){
+ document.getElementById('quizScreen').hidden=true;document.getElementById('endScreen').hidden=false;
+ const pct=Math.round(score/questions.length*100);document.getElementById('finalScore').textContent=`${score} / ${questions.length}`;
+ let title,msg,icon;if(pct>=90){title='ICT Superstar!';msg='Outstanding work! You are a technology champion.';icon='🏆';}else if(pct>=70){title='Great Job!';msg='You know your ICT well. Keep up the good work!';icon='🌟';}else if(pct>=50){title='Good Effort!';msg='You are making progress. A little more practice will help.';icon='💡';}else{title='Keep Practising!';msg='Every expert starts as a learner. Review the worksheets and try again.';icon='🚀';}
+ document.getElementById('endTitle').textContent=title;document.getElementById('endMessage').textContent=`${msg} Your class score is ${pct}%.`;document.getElementById('endIcon').textContent=icon;
+}
+function toggleFullScreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.();}else{document.exitFullscreen?.();}}
+</script>
+</body>
+</html>
